@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: archivio-db-server
+
+  datasource:
+    url: ${ARCHIVIO_DB_URL:jdbc:postgresql://localhost:5432/archivio}
+    username: ${ARCHIVIO_DB_USERNAME:archivio}
+    password: ${ARCHIVIO_DB_PASSWORD:archivio}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 30MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api/archivio
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

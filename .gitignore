@@ -1,0 +1,7 @@
+.project
+.settings/
+archivio-db-client/.classpath
+archivio-db-server/target/classes/info/mandarini/archivio/server/config/OpenApiConfig.class
+archivio-db-server/target/
+archivio-db-client/target/
+archivio-db-server/.classpath

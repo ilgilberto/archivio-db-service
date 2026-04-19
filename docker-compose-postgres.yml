@@ -1,0 +1,15 @@
+services:
+  archivio-postgres:
+    image: postgres:17
+    container_name: archivio-postgres
+    environment:
+      POSTGRES_DB: archivio
+      POSTGRES_USER: archivio
+      POSTGRES_PASSWORD: archivio
+    ports:
+      - "5432:5432"
+    volumes:
+      - archivio_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  archivio_postgres_data:

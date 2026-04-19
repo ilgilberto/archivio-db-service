@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS immagini (
+    id BIGSERIAL PRIMARY KEY,
+    nome VARCHAR(500) NOT NULL,
+    file BYTEA NOT NULL,
+    riga INTEGER NOT NULL,
+    ts_ins TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_immagini_riga ON immagini(riga);
+CREATE INDEX IF NOT EXISTS idx_immagini_nome ON immagini(nome);

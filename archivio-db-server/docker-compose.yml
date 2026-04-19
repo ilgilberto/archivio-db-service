@@ -1,0 +1,55 @@
+services:
+  archivio-postgres:
+    image: postgres:17-alpine
+    container_name: archivio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ARCHIVIO_DB_NAME:-archivio}
+      POSTGRES_USER: ${ARCHIVIO_DB_USER:-archivio}
+      POSTGRES_PASSWORD: ${ARCHIVIO_DB_PASSWORD:?ARCHIVIO_DB_PASSWORD is required}
+    volumes:
+      - archivio_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - archivio_internal
+      - proxy
+
+  archivio-db-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: archivio-db-server
+    restart: unless-stopped
+    depends_on:
+      archivio-postgres:
+        condition: service_healthy
+    environment:
+      ARCHIVIO_DB_URL: ${ARCHIVIO_DB_URL:-jdbc:postgresql://archivio-postgres:5432/archivio}
+      ARCHIVIO_DB_USERNAME: ${ARCHIVIO_DB_USER:-archivio}
+      ARCHIVIO_DB_PASSWORD: ${ARCHIVIO_DB_PASSWORD:?ARCHIVIO_DB_PASSWORD is required}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+    volumes:
+      - /root/traefik-docker/apps/archivio:/app:ro
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.archivio.rule=(Host(`ilgilberto.it`) || Host(`www.ilgilberto.it`)) && PathPrefix(`/api/archivio`)
+      - traefik.http.routers.archivio.entrypoints=websecure
+      - traefik.http.routers.archivio.tls=true
+      - traefik.http.services.archivio.loadbalancer.server.port=8080
+    networks:
+      - archivio_internal
+      - proxy
+
+volumes:
+  archivio_postgres_data:
+
+networks:
+  archivio_internal:
+    driver: bridge
+  proxy:
+    external: true
